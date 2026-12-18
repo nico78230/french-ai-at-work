@@ -11,8 +11,9 @@ Initiative personnelle à visée d'apprentissage : site entièrement automatisé
 | `supabase/migrations/` | Schéma PostgreSQL (Supabase), référentiels, pilotage des vérifications |
 | `supabase/functions/verifier-entreprise/` | Fonction Edge de vérification (SIRENE, BODACC, comptes, INPI) |
 | `supabase/functions/verifier-entreprise/regles.ts` | Règles des feux vert / orange / rouge, sans appel réseau |
+| `supabase/functions/collecter-veille/` | Fonction Edge de collecte de la veille (flux RSS/Atom, score de pertinence) |
 | `tests/` | Tests unitaires des règles (`deno test tests/`) |
-| `docs/` | Modèle de données, guide de pilotage, jeu de test |
+| `docs/` | Modèle de données, guide de pilotage, jeu de test, veille et qualification (`docs/veille.md`) |
 
 ## Architecture (lot 1)
 
@@ -20,6 +21,10 @@ Initiative personnelle à visée d'apprentissage : site entièrement automatisé
 - **Sécurité** : RLS activée sur toutes les tables ; aucun accès API par défaut. Le rôle public (`anon`) ne lit que les fiches au statut `publiee`, sur une liste fermée de colonnes, et les référentiels. Annonces BODACC, historique des contrôles, comptes détaillés et notes internes ne sont jamais exposés.
 - **Validation humaine** : une contrainte en base interdit le statut `publiee` sans `valide_par` et `valide_le`, et interdit la publication d'une fiche au feu rouge.
 - **Vérifications** : la fonction Edge `verifier-entreprise` interroge les API publiques et écrit les résultats en base. Elle est appelée depuis SQL (`public.appeler_verification`) via `pg_net`, avec un jeton aléatoire conservé dans le coffre Supabase (Vault). Claude la pilote donc entièrement via le connecteur Supabase.
+
+## Veille (lot 2)
+
+Flux RSS propres au projet (`source_veille`, activation après validation humaine), collectés chaque jour par `pg_cron` et la fonction `collecter-veille` dans `signal_veille`. Qualification et rédaction bilingue par Claude, revue humaine systématique. Mode d'emploi : `docs/veille.md`.
 
 ## Sources de données
 

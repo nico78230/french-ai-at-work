@@ -1,4 +1,4 @@
 {
   "fmt": { "lineWidth": 120, "include": ["supabase/functions/", "tests/"] },
-  "tasks": { "test": "deno test tests/", "check": "deno check supabase/functions/verifier-entreprise/index.ts" }
+  "tasks": { "test": "deno test tests/", "check": "deno check supabase/functions/verifier-entreprise/index.ts supabase/functions/collecter-veille/index.ts" }
 }
