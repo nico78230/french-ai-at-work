@@ -44,7 +44,10 @@ Une entreprise est **retenue** si les six critères sont réunis :
 
 1. Entreprise française : siège en France, SIREN actif (contrôlé ensuite par `verifier-entreprise`).
 2. Éditeur d'une **solution** commercialisée (logiciel, SaaS, API, application), pas un projet de recherche.
-3. L'IA est **au cœur** de la valeur apportée, pas un argument accessoire.
+3. L'IA est **au cœur** de la valeur apportée, pas un argument accessoire. Règle fixée par Nicolas le 18/12/2026
+   (cas N2F) : un logiciel métier classique (notes de frais, comptabilité, CRM…) qui ajoute de l'IA à certaines
+   fonctions (OCR, contrôle, suggestions) n'est **pas** une solution IA et n'est pas retenu. Le produit doit
+   reposer sur l'IA : sans elle, il n'existerait pas.
 4. Clientèle **B2B**.
 5. Accessible aux **commerçants, TPE, PME ou ETI** (pas réservée aux grands comptes).
 6. Hors exclusions : infrastructure IA (modèles de fondation généralistes, puces, centres de données, MLOps pur),
@@ -89,7 +92,7 @@ where e.statut = 'en_revue' order by e.updated_at;
 ## 6. Première collecte (18 décembre 2026)
 
 - 18 sources activées après validation de Nicolas ; 251 articles sur l'IA collectés (30 derniers jours).
-- 38 articles qualifiés : 1 retenu (N2F, notes de frais, SIREN 814572236, feu vert, fiche en revue), 37 rejetés
+- 39 articles qualifiés, tous rejetés (la fiche N2F, d'abord retenue, a été écartée par Nicolas : IA accessoire)
   (acteurs étrangers, infrastructure IA, sujets généraux, services). Motifs dans `signal_veille.motif_rejet`.
 - Ajustements tirés de ce premier lot : seuil de la file abaissé à 40 ; « jeune pousse », « startup », « pré-amorçage »
   ajoutés aux termes du score. Les flux Maddyness et FrenchWeb ne livrent pas de résumé exploitable : la
