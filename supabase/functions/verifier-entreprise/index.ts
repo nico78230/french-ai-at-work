@@ -16,13 +16,13 @@
 // public.jeton_valide(). Le jeton n'est jamais stocké dans le code.
 
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { type Annonce, evaluerFinances, evaluerProcedures, type Feu, pire, slugifier } from "./regles.ts";
 
 const API_RECHERCHE = "https://recherche-entreprises.api.gouv.fr/search";
 const API_BODACC =
   "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records";
 const API_INPI = "https://registre-national-entreprises.inpi.fr/api";
 
-type Feu = "vert" | "orange" | "rouge";
 type Controle = {
   controle: "existence" | "procedures" | "sante_financiere" | "inpi";
   resultat: Feu | null;
@@ -34,8 +34,25 @@ type Controle = {
 
 // Codes NAF usuels d'un éditeur de logiciels ou d'une entreprise du numérique (NAF rév. 2).
 const NAF_EDITEUR = new Set([
-  "58.21Z", "58.29A", "58.29B", "58.29C", "62.01Z", "62.02A", "62.02B", "62.03Z", "62.09Z",
-  "63.11Z", "63.12Z", "72.11Z", "72.19Z", "73.11Z", "73.12Z", "73.20Z", "70.22Z", "71.12B", "74.90B",
+  "58.21Z",
+  "58.29A",
+  "58.29B",
+  "58.29C",
+  "62.01Z",
+  "62.02A",
+  "62.02B",
+  "62.03Z",
+  "62.09Z",
+  "63.11Z",
+  "63.12Z",
+  "72.11Z",
+  "72.19Z",
+  "73.11Z",
+  "73.12Z",
+  "73.20Z",
+  "70.22Z",
+  "71.12B",
+  "74.90B",
 ]);
 
 const json = (body: unknown, status = 200) =>
@@ -61,14 +78,6 @@ async function getJson(url: string, init?: RequestInit, essais = 3): Promise<any
   }
   throw new Error(`${url.split("?")[0]} : indisponible après ${essais} essais`);
 }
-
-export function slugifier(s: string): string {
-  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-    .replace(/&/g, " et ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "entreprise";
-}
-
-const pire = (feux: (Feu | null)[]): Feu | null =>
-  feux.includes("rouge") ? "rouge" : feux.includes("orange") ? "orange" : feux.includes("vert") ? "vert" : null;
 
 // ---------------------------------------------------------------------------
 // 1. Existence (API Recherche d'entreprises)
@@ -96,7 +105,10 @@ async function controleExistence(siren: string): Promise<{ c: Controle; unite: a
   const data = await getJson(url);
   const unite = (data.results ?? []).find((e: any) => e.siren === siren) ?? null;
   if (!unite) {
-    return { c: { controle: "existence", resultat: "rouge", detail: "SIREN introuvable", source, source_url: url }, unite };
+    return {
+      c: { controle: "existence", resultat: "rouge", detail: "SIREN introuvable", source, source_url: url },
+      unite,
+    };
   }
   const siege = unite.siege ?? {};
   const motifs: string[] = [];
@@ -147,15 +159,8 @@ async function controleExistence(siren: string): Promise<{ c: Controle; unite: a
 // ---------------------------------------------------------------------------
 // 2. Procédures (API BODACC)
 // ---------------------------------------------------------------------------
-type Annonce = {
-  id_annonce: string;
-  date_parution: string | null;
-  famille: string | null;
-  type_annonce: string | null;
-  nature_jugement: string | null;
-  tribunal: string | null;
-  url_annonce: string | null;
-};
+// Seules les annonces utiles aux contrôles sont conservées (minimisation des données).
+const FAMILLES_UTILES = /proc[ée]dure|radiation|vente|cession/i;
 
 function parseJugement(j: unknown): any {
   if (!j) return null;
@@ -183,60 +188,10 @@ async function annoncesBodacc(siren: string): Promise<{ annonces: Annonce[]; url
       url_annonce: a.url_complete ?? null,
     };
   });
-  return { annonces, url };
+  return { annonces: annonces.filter((a: Annonce) => FAMILLES_UTILES.test(a.famille ?? "")), url };
 }
 
-export function evaluerProcedures(annonces: Annonce[]): { feu: Feu; detail: string } {
-  const txt = (a: Annonce) => `${a.famille ?? ""} ${a.nature_jugement ?? ""}`.toLowerCase();
-  const radiation = annonces.find((a) => (a.famille ?? "").toLowerCase().includes("radiation"));
-  // Les annonces sont triées de la plus récente à la plus ancienne.
-  const procedures = annonces.filter((a) => (a.famille ?? "").toLowerCase().includes("procédure"));
-  if (radiation) {
-    return { feu: "rouge", detail: `Radiation publiée au BODACC le ${radiation.date_parution}` };
-  }
-  if (procedures.length === 0) {
-    return { feu: "vert", detail: "Aucune annonce de procédure collective ni de radiation" };
-  }
-  const derniere = procedures[0];
-  const t = txt(derniere);
-  const date = derniere.date_parution;
-  if (/cl[ôo]ture/.test(t) && /extinction du passif/.test(t)) {
-    return { feu: "orange", detail: `Procédure clôturée pour extinction du passif (${date}) : revue humaine` };
-  }
-  if (/liquidation/.test(t)) {
-    return { feu: "rouge", detail: `Liquidation judiciaire (${date}) : ${derniere.nature_jugement}` };
-  }
-  if (/plan de (sauvegarde|redressement)|arr[êe]tant le plan|homologu/.test(t)) {
-    return { feu: "orange", detail: `Plan arrêté et en cours d'exécution (${date}) : ${derniere.nature_jugement}` };
-  }
-  if (/redressement|sauvegarde|ouverture/.test(t)) {
-    return { feu: "rouge", detail: `Procédure collective ouverte (${date}) : ${derniere.nature_jugement}` };
-  }
-  return { feu: "orange", detail: `Annonce de procédure collective à examiner (${date}) : ${derniere.nature_jugement ?? derniere.type_annonce}` };
-}
-
-// ---------------------------------------------------------------------------
-// 3. Santé financière (comptes publiés, ratios BCE/INPI)
-// ---------------------------------------------------------------------------
-export function evaluerFinances(finances: Record<string, { ca?: number | null; resultat_net?: number | null }> | null) {
-  const exercices = Object.entries(finances ?? {})
-    .map(([annee, f]) => ({ exercice: Number(annee), ca: f?.ca ?? null, resultat_net: f?.resultat_net ?? null }))
-    .filter((e) => Number.isFinite(e.exercice))
-    .sort((a, b) => b.exercice - a.exercice);
-  if (exercices.length === 0) {
-    return { feu: "orange" as Feu, detail: "Comptes non publiés (confidentiels ou non déposés)", exercices };
-  }
-  const dernier = exercices[0];
-  const pertes = exercices.slice(0, 2).filter((e) => e.resultat_net !== null && e.resultat_net < 0).length;
-  if (exercices.length >= 2 && pertes === 2) {
-    return {
-      feu: "orange" as Feu,
-      detail: `Comptes publiés (dernier exercice ${dernier.exercice}) ; pertes sur les deux derniers exercices (indicatif)`,
-      exercices,
-    };
-  }
-  return { feu: "vert" as Feu, detail: `Comptes publiés, dernier exercice ${dernier.exercice}`, exercices };
-}
+// 3. Santé financière : règles dans regles.ts (données issues de l'API Recherche d'entreprises)
 
 // ---------------------------------------------------------------------------
 // 4. INPI (facultatif : nécessite un compte data.inpi.fr)
@@ -269,7 +224,11 @@ async function controleInpi(siren: string): Promise<Controle> {
       controle: "inpi",
       resultat: publics.length > 0 ? "vert" : "orange",
       detail: `${bilans.length} dépôt(s) de comptes au RNE, dont ${confidentiels} confidentiel(s)`,
-      donnees: bilans.map((b) => ({ date_cloture: b.dateCloture, confidentialite: b.confidentiality, type: b.typeBilan })),
+      donnees: bilans.map((b) => ({
+        date_cloture: b.dateCloture,
+        confidentialite: b.confidentiality,
+        type: b.typeBilan,
+      })),
       source,
       source_url: `https://data.inpi.fr/entreprises/${siren}`,
     };
@@ -307,7 +266,12 @@ async function verifier(
       source_url: r.url,
     });
   } catch (e) {
-    controles.push({ controle: "procedures", resultat: "orange", detail: `BODACC indisponible : ${(e as Error).message}`, source: "API BODACC (DILA)" });
+    controles.push({
+      controle: "procedures",
+      resultat: "orange",
+      detail: `BODACC indisponible : ${(e as Error).message}`,
+      source: "API BODACC (DILA)",
+    });
   }
 
   const fin = evaluerFinances(unite?.finances ?? null);
@@ -329,7 +293,8 @@ async function verifier(
   const { data: existante } = await db.from("entreprise").select("id, slug, nom_commercial, statut, site_web")
     .eq("siren", siren).maybeSingle();
   const siege = unite?.siege ?? {};
-  const nom = opts.nom_commercial ?? existante?.nom_commercial ?? unite?.nom_complet ?? siren;
+  const nomRegistre = (unite?.nom_complet ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const nom = opts.nom_commercial ?? existante?.nom_commercial ?? (nomRegistre || siren);
   let slug = existante?.slug ?? slugifier(nom);
   if (!existante) {
     const { data: doublon } = await db.from("entreprise").select("id").eq("slug", slug).maybeSingle();
@@ -363,7 +328,9 @@ async function verifier(
   // Suspension automatique d'une fiche publiée dont un contrôle passe au rouge
   if (existante?.statut === "publiee" && feu_global === "rouge") {
     ligne.statut = "suspendue";
-    ligne.statut_motif = `Suspension automatique : ${controles.filter((c) => c.resultat === "rouge").map((c) => c.detail).join(" ; ")}`;
+    ligne.statut_motif = `Suspension automatique : ${
+      controles.filter((c) => c.resultat === "rouge").map((c) => c.detail).join(" ; ")
+    }`;
   } else if (!existante) {
     ligne.statut = "detectee";
   }
@@ -373,7 +340,7 @@ async function verifier(
   const entreprise_id = ent.id as string;
 
   // Tranche de CA calculée en base (fonction public.tranche_ca)
-  if (dernier?.ca !== null && dernier?.ca !== undefined) {
+  if (!fin.perimes && dernier?.ca !== null && dernier?.ca !== undefined) {
     const { data: tranche } = await db.rpc("tranche_ca", { montant: Math.round(dernier.ca) });
     await db.from("entreprise").update({ tranche_ca: tranche }).eq("id", entreprise_id);
   }
