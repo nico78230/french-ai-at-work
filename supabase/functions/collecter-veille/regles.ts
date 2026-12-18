@@ -189,6 +189,12 @@ const TERMES_CIBLE = [
   "smes",
   "small businesses",
   "retailers",
+  "startup",
+  "startups",
+  "start-up",
+  "start-ups",
+  "jeune pousse",
+  "scale-up",
 ];
 const TERMES_FONCTION = [
   "rh",
@@ -246,6 +252,9 @@ const TERMES_EVENEMENT = [
   "prix",
   "label",
   "seed",
+  "pre-seed",
+  "amorcage",
+  "pre-amorcage",
   "serie a",
   "raises",
   "launches",

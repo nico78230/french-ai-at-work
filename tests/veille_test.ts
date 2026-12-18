@@ -75,3 +75,11 @@ Deno.test("média spécialisé IA : article retenu même sans le mot « IA »", 
   assertEquals(scorer("Un modèle de 35 milliards de paramètres", null).score, 0);
   assert(scorer("Un modèle de 35 milliards de paramètres", null, true).score > 0);
 });
+
+Deno.test("jeune pousse française en levée : au-dessus du seuil de la file (40)", () => {
+  const s = scorer(
+    "BLYNT lève 5,6 millions d’euros pour apprendre aux agents vocaux le langage des métiers",
+    "La jeune pousse veut permettre aux entreprises d’adapter leurs modèles de reconnaissance vocale. DAPHNI mène ce tour de pré-amorçage.",
+  );
+  assert(s.score >= 50, `score ${s.score}`);
+});

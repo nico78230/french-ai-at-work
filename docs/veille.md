@@ -38,7 +38,7 @@ Règles et tests : `supabase/functions/collecter-veille/regles.ts`, `tests/veill
 
 ## 3. Qualification (Claude)
 
-File de travail : `select * from public.file_qualification limit 30;` (score ≥ 50, non traités).
+File de travail : `select * from public.file_qualification limit 30;` (score ≥ 40, non traités).
 
 Une entreprise est **retenue** si les six critères sont réunis :
 
@@ -85,3 +85,12 @@ select e.nom_commercial, e.siren, e.feu_global, s.accroche_fr, s.score_ia, s.sco
 from public.entreprise e join public.solution s on s.entreprise_id = e.id
 where e.statut = 'en_revue' order by e.updated_at;
 ```
+
+## 6. Première collecte (18 décembre 2026)
+
+- 18 sources activées après validation de Nicolas ; 251 articles sur l'IA collectés (30 derniers jours).
+- 38 articles qualifiés : 1 retenu (N2F, notes de frais, SIREN 814572236, feu vert, fiche en revue), 37 rejetés
+  (acteurs étrangers, infrastructure IA, sujets généraux, services). Motifs dans `signal_veille.motif_rejet`.
+- Ajustements tirés de ce premier lot : seuil de la file abaissé à 40 ; « jeune pousse », « startup », « pré-amorçage »
+  ajoutés aux termes du score. Les flux Maddyness et FrenchWeb ne livrent pas de résumé exploitable : la
+  qualification s'appuie alors sur le titre.
