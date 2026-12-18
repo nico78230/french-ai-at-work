@@ -78,6 +78,9 @@ d'invention. Pour chaque solution (`public.solution`) :
 - fonctions, secteurs, tailles cibles et types d'IA (listes fermées `taxo_*`), mode de déploiement, tarification ;
 - scores `score_ia`, `score_b2b`, `score_pme` (0-100) justifiés dans `entreprise.notes_internes` ;
 - références clients (`reference_client`) et distinctions (`distinction`) seulement avec une URL source.
+  Les références déclarées par l'éditeur (son site, ses communiqués) sont conservées, avec
+  `niveau_preuve = 'declaree'`, et affichées comme « déclarées par l'éditeur » (décision de Nicolas, 18/12/2026) ;
+  `verifiee` est réservé à une confirmation par le client ou une source indépendante.
 
 Puis `statut = 'en_revue'`. La publication reste manuelle (voir `docs/pilotage.md`).
 
