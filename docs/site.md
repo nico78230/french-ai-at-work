@@ -1,6 +1,6 @@
 # Site public (lot 3)
 
-Site statique bilingue (FR/EN) généré avec [Astro](https://astro.build) dans `site/`, hébergé sur Cloudflare Pages.
+Site statique bilingue (FR/EN) généré avec [Astro](https://astro.build) dans `site/`, hébergé sur Cloudflare (Workers, ressources statiques).
 
 ## Principe
 
@@ -40,19 +40,22 @@ FAW_DEMO=vide npx astro build   # état « aucune fiche publiée »
 
 Variables d'environnement : voir `site/.env.example`.
 
-## Mise en ligne sur Cloudflare Pages (à faire une fois)
+## Mise en ligne sur Cloudflare Workers (à faire une fois)
 
-1. **Projet Pages** : tableau de bord Cloudflare › Workers & Pages › Créer › Pages › « Se connecter à Git », autoriser l'accès au dépôt `nico78230/french-ai-at-work`.
-   - Branche de production : `main`
-   - Préréglage : Astro ; commande de construction : `npm run build` ; répertoire de sortie : `dist`
-   - Répertoire racine (avancé) : `site` (la version de Node est fixée par `site/.nvmrc` ; Astro 7 exige Node 22.23.4 ou plus, version par défaut de l'image de construction Cloudflare v3 au 28/11/2026)
-   - Variables d'environnement (production) :
+Le site est servi comme ressources statiques d'un Worker (`site/wrangler.jsonc`), construit par Workers Builds, la voie que Cloudflare recommande désormais pour les nouveaux projets reliés à Git. Offre gratuite : 3 000 minutes de construction par mois ; les requêtes vers des ressources statiques ne sont pas facturées.
+
+1. **Projet** : Workers & Pages › projet `frenchaiatwork` (relié au dépôt) › Settings › Build :
+   - Root directory : `site`
+   - Build command : `npm run build`
+   - Deploy command : `npx wrangler deploy`
+   - Build variables :
      - `SUPABASE_URL` = `https://jhqmuppkmmnekgaclttq.supabase.co`
      - `SUPABASE_PUBLISHABLE_KEY` = clé publiable `sb_publishable_…` (Supabase › Project Settings › API Keys ; elle est publique par nature)
      - `FAW_NOINDEX` = `1` jusqu'à l'ouverture publique (mi-avril 2027 selon le planning), puis supprimer la variable
-2. **Deploy hook** : projet Pages › Paramètres › Constructions › Deploy hooks › Ajouter (nom « supabase », branche `main`). Transmettre l'URL à Claude, qui l'enregistre dans le coffre :
+   La version de Node est fixée par `site/.nvmrc` (Astro 7 exige Node 22.23.4 ou plus).
+2. **Deploy hook** : Settings › Build › Deploy Hooks › nom « supabase », branche `main` › Create. Transmettre l'URL (`https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/…`) à Claude, qui l'enregistre dans le coffre :
    `select vault.create_secret('<url>', 'faw_cloudflare_deploy_hook', 'Reconstruction du site');`
-3. **Domaine frenchaiatwork.com** : Cloudflare › Ajouter un domaine › offre Free. Cloudflare importe les enregistrements DNS existants : vérifier que les enregistrements de messagerie (MX, SPF `TXT`, DKIM, `autodiscover`) de la zone OVH sont bien recopiés. Chez OVH (Domaines › frenchaiatwork.com › Serveurs DNS › Modifier), remplacer les serveurs DNS OVH par les deux serveurs indiqués par Cloudflare. Puis projet Pages › Domaines personnalisés › ajouter `frenchaiatwork.com` et `www.frenchaiatwork.com`.
+3. **Domaine frenchaiatwork.com** : Cloudflare › Ajouter un domaine › offre Free. Cloudflare importe les enregistrements DNS existants : vérifier que les enregistrements de messagerie (MX, SPF `TXT`, DKIM, `autodiscover`) de la zone OVH sont bien recopiés. Chez OVH (Domaines › frenchaiatwork.com › Serveurs DNS › Modifier), remplacer les serveurs DNS OVH par les deux serveurs indiqués par Cloudflare. Puis projet `frenchaiatwork` › Settings › Domains & Routes › ajouter les domaines personnalisés `frenchaiatwork.com` et `www.frenchaiatwork.com`.
 4. **Domaine frenchaiatwork.fr** : l'ajouter de même comme zone Cloudflare, changer ses serveurs DNS chez OVH, puis créer une règle de redirection 301 de `frenchaiatwork.fr/*` (et `www.`) vers `https://frenchaiatwork.com/${1}`.
 
 Les domaines restent enregistrés (et renouvelés) chez OVHcloud ; seule la gestion DNS passe chez Cloudflare.

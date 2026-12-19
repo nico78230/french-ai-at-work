@@ -12,7 +12,7 @@ Initiative personnelle à visée d'apprentissage : site entièrement automatisé
 | `supabase/functions/verifier-entreprise/` | Fonction Edge de vérification (SIRENE, BODACC, comptes, INPI) |
 | `supabase/functions/verifier-entreprise/regles.ts` | Règles des feux vert / orange / rouge, sans appel réseau |
 | `supabase/functions/collecter-veille/` | Fonction Edge de collecte de la veille (flux RSS/Atom, score de pertinence) |
-| `site/` | Site public statique bilingue (Astro), hébergé sur Cloudflare Pages |
+| `site/` | Site public statique bilingue (Astro), hébergé sur Cloudflare (Workers) |
 | `tests/` | Tests unitaires des règles (`deno test tests/`) |
 | `docs/` | Modèle de données, guide de pilotage, jeu de test, veille et qualification (`docs/veille.md`), site (`docs/site.md`) |
 
@@ -29,7 +29,7 @@ Flux RSS propres au projet (`source_veille`, activation après validation humain
 
 ## Site public (lot 3)
 
-Site statique FR/EN généré avec Astro à partir des seules fiches publiées (clé publiable, RLS), reconstruit à chaque publication et chaque jour. Hébergement Cloudflare Pages. Mode d'emploi et mise en ligne : `docs/site.md`.
+Site statique FR/EN généré avec Astro à partir des seules fiches publiées (clé publiable, RLS), reconstruit à chaque publication et chaque jour. Hébergement Cloudflare Workers (ressources statiques). Mode d'emploi et mise en ligne : `docs/site.md`.
 
 ## Sources de données
 
