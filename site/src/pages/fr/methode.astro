@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="fr" titre="Méthode de sélection et de vérification" description="Comment les solutions sont repérées, sélectionnées, vérifiées et validées avant publication." alternatif="/en/methodology/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Méthode de sélection et de vérification</h1></header>
+    <div class="prose">
+<p>French AI at Work recense des solutions d’intelligence artificielle conçues par des entreprises françaises et utiles aux commerçants, TPE, PME et ETI. Aucune entreprise ne paie pour être référencée.</p>
+<h2>1. Repérage</h2>
+<p>Les solutions sont repérées par une veille quotidienne de la presse économique et technologique, et par les propositions reçues via le formulaire « Proposer une solution ».</p>
+<h2>2. Critères de sélection</h2>
+<ul>
+  <li><strong>Entreprise française</strong> : immatriculée en France (SIREN) et active.</li>
+  <li><strong>IA au cœur de l’offre</strong> : le produit repose sur l’intelligence artificielle. Un logiciel métier classique enrichi d’une fonction d’IA (reconnaissance de caractères, contrôle automatique…) n’est pas retenu.</li>
+  <li><strong>Usage en entreprise</strong> : la solution s’adresse aux entreprises, et elle est accessible à des TPE, PME ou ETI.</li>
+  <li>Sont exclus les fournisseurs d’infrastructure d’IA et les cabinets de conseil.</li>
+</ul>
+<h2>3. Contrôles</h2>
+<ul>
+  <li><strong>Existence et activité</strong> : répertoire SIRENE de l’Insee, via l’API Recherche d’entreprises.</li>
+  <li><strong>Procédures</strong> : absence de procédure collective en cours au Bulletin officiel des annonces civiles et commerciales (BODACC).</li>
+  <li><strong>Santé financière</strong> : publication des comptes et tranche de chiffre d’affaires lorsque les comptes sont publics. Le montant exact et le résultat ne sont pas affichés.</li>
+  <li><strong>Références clients</strong> : chaque référence est liée à sa source. Elle est marquée « Vérifié » lorsqu’une source indépendante la confirme, et « Déclaré par l’éditeur » lorsqu’elle provient uniquement de l’éditeur.</li>
+  <li><strong>Labels et certifications</strong> : rapprochés autant que possible des listes officielles des organismes qui les délivrent.</li>
+</ul>
+<h2>4. Validation humaine</h2>
+<p>Chaque fiche est relue et validée par une personne avant publication. Une fiche dont les contrôles révèlent un point bloquant n’est pas publiée.</p>
+<h2>5. Mise à jour et corrections</h2>
+<p>Les contrôles sont renouvelés régulièrement ; la date de dernière vérification figure sur chaque fiche. Une entreprise peut demander la correction ou le retrait de sa fiche en écrivant à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+    </div>
+  </div>
+</Base>

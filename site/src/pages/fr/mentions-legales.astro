@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="fr" titre="Mentions légales" description="Mentions légales, données personnelles et sources de données de French AI at Work." alternatif="/en/legal-notice/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Mentions légales</h1></header>
+    <div class="prose">
+<h2>Éditeur</h2>
+<p>Ce site est édité à titre non professionnel par un particulier, conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique. Les éléments d’identification de l’éditeur ont été communiqués à l’hébergeur. Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+<h2>Hébergeur</h2>
+<p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis (service Cloudflare Pages).</p>
+<h2>Données personnelles et cookies</h2>
+<p>Le site ne dépose aucun cookie, n’utilise aucun outil de mesure d’audience et ne collecte aucune donnée personnelle par formulaire. Les messages envoyés à l’adresse de contact sont utilisés uniquement pour y répondre. L’hébergeur traite les données techniques de connexion nécessaires au fonctionnement et à la sécurité du service.</p>
+<p>Les fiches présentent des personnes morales. Aucune donnée relative à des personnes physiques (dirigeants, mandataires) n’y est publiée.</p>
+<h2>Sources des données</h2>
+<p>Données d’identification : répertoire SIRENE (Insee), via l’API Recherche d’entreprises (DINUM). Procédures : BODACC (DILA). Données financières : comptes publiés (INPI, Banque de France). Ces données sont réutilisées sous Licence Ouverte 2.0 (Etalab). Les descriptions sont rédigées à partir des informations publiques des éditeurs.</p>
+<h2>Droit de réponse et corrections</h2>
+<p>Toute entreprise référencée peut demander la correction ou le retrait de sa fiche à <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Les marques et logos cités appartiennent à leurs titulaires respectifs.</p>
+    </div>
+  </div>
+</Base>

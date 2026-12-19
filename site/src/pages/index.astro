@@ -1,0 +1,21 @@
+---
+// Racine : redirection vers la version française, ou anglaise si le navigateur la préfère.
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>French AI at Work</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://frenchaiatwork.com/fr/" />
+    <script is:inline>
+      var l = (navigator.languages || [navigator.language || 'fr']).join(',').toLowerCase();
+      var fr = l.indexOf('fr') !== -1 && (l.indexOf('en') === -1 || l.indexOf('fr') < l.indexOf('en'));
+      location.replace(fr ? '/fr/' : '/en/');
+    </script>
+    <meta http-equiv="refresh" content="1; url=/fr/" />
+  </head>
+  <body>
+    <p><a href="/fr/">Français</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

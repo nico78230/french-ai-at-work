@@ -1,0 +1,40 @@
+---
+// Page d'une entrée de la taxonomie : une fonction ou un secteur
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import type { Langue, Terme } from '../lib/types';
+import { chargerDonnees, codesFiche } from '../lib/donnees';
+import { autre, chemins, lib, tr } from '../lib/i18n';
+
+interface Props { langue: Langue; type: 'fonction' | 'secteur'; terme: Terme }
+const { langue: l, type, terme } = Astro.props;
+const { fiches, taxonomie } = await chargerDonnees();
+const fr = l === 'fr';
+const titre = lib(terme.libelle, l);
+const retenues = fiches.filter((f) => {
+  if (type === 'fonction') return codesFiche(f, 'fonctions').includes(terme.code);
+  const s = codesFiche(f, 'secteurs');
+  return s.includes(terme.code) || s.includes('tous');
+});
+const voisins = type === 'fonction' ? taxonomie.fonctions : taxonomie.secteurs.filter((t) => t.code !== 'tous');
+const lien = (lang: Langue, code: string) => type === 'fonction' ? chemins.fonction(lang, code) : chemins.secteur(lang, code);
+const intro = type === 'fonction'
+  ? (fr ? `Solutions d’IA françaises vérifiées pour la fonction « ${titre} ».` : `Verified French AI solutions for ${titre.toLowerCase()}.`)
+  : (fr ? `Solutions d’IA françaises vérifiées adaptées au secteur « ${titre} », y compris les solutions multisectorielles.` : `Verified French AI solutions suited to the ${titre.toLowerCase()} sector, including cross-sector solutions.`);
+---
+<Base langue={l} titre={titre} description={intro} alternatif={lien(autre(l), terme.code)}>
+  <div class="conteneur">
+    <header class="entete-page">
+      <p class="fil"><a href={chemins.accueil(l)}>{fr ? 'Accueil' : 'Home'}</a> › {type === 'fonction' ? tr('menuFonctions', l) : tr('menuSecteurs', l)}</p>
+      <h1>{titre}</h1>
+      <p>{intro}</p>
+    </header>
+    {retenues.length
+      ? <ul class="cartes">{retenues.map((f) => <Carte fiche={f} langue={l} taxonomie={taxonomie} />)}</ul>
+      : <p class="vide">{fr ? 'Aucune fiche publiée pour le moment dans cette rubrique.' : 'No published profile in this category yet.'}</p>}
+    <h2>{type === 'fonction' ? (fr ? 'Autres fonctions' : 'Other functions') : (fr ? 'Autres secteurs' : 'Other sectors')}</h2>
+    <ul class="etiquettes">
+      {voisins.filter((t) => t.code !== terme.code).map((t) => <li><a class="etiquette" href={lien(l, t.code)}>{lib(t.libelle, l)}</a></li>)}
+    </ul>
+  </div>
+</Base>

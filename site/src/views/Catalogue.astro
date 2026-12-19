@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import type { Langue } from '../lib/types';
+import { chargerDonnees } from '../lib/donnees';
+import { autre, chemins, lib, tr } from '../lib/i18n';
+
+interface Props { langue: Langue }
+const { langue: l } = Astro.props;
+const { fiches, taxonomie } = await chargerDonnees();
+const fr = l === 'fr';
+const regions = [...new Set(fiches.map((f) => f.region).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, 'fr'));
+---
+<Base
+  langue={l}
+  titre={fr ? 'Toutes les solutions' : 'All solutions'}
+  description={fr
+    ? 'Catalogue des solutions d’IA françaises vérifiées, filtrable par fonction, secteur, taille d’entreprise et région.'
+    : 'Catalogue of verified French AI solutions, filterable by business function, sector, company size and region.'}
+  alternatif={chemins.catalogue(autre(l))}
+>
+  <div class="conteneur">
+    <header class="entete-page">
+      <h1>{fr ? 'Toutes les solutions' : 'All solutions'}</h1>
+      <p>{fr ? 'Filtrez selon votre besoin. Toutes les fiches ont été vérifiées et validées avant publication.' : 'Filter by your needs. Every profile has been checked and approved before publication.'}</p>
+    </header>
+
+    {fiches.length === 0
+      ? <p class="vide">{tr('aucuneFiche', l)}</p>
+      : (
+        <>
+          <form class="filtres" id="filtres" role="search" aria-label={tr('rechercher', l)}>
+            <div class="champ-texte">
+              <label for="f-q">{tr('rechercher', l)}</label>
+              <input id="f-q" name="q" type="search" placeholder={tr('rechercherAide', l)} />
+            </div>
+            <div>
+              <label for="f-fonction">{tr('fonction', l)}</label>
+              <select id="f-fonction" name="fonction">
+                <option value="">{tr('toutes', l)}</option>
+                {taxonomie.fonctions.map((t) => <option value={t.code}>{lib(t.libelle, l)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="f-secteur">{tr('secteur', l)}</label>
+              <select id="f-secteur" name="secteur">
+                <option value="">{tr('tous', l)}</option>
+                {taxonomie.secteurs.filter((t) => t.code !== 'tous').map((t) => <option value={t.code}>{lib(t.libelle, l)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="f-taille">{tr('taille', l)}</label>
+              <select id="f-taille" name="taille">
+                <option value="">{tr('toutes', l)}</option>
+                {taxonomie.tailles.map((t) => <option value={t.code}>{lib(t.libelle, l)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="f-region">{tr('region', l)}</label>
+              <select id="f-region" name="region">
+                <option value="">{tr('toutes', l)}</option>
+                {regions.map((r) => <option value={r}>{r}</option>)}
+              </select>
+            </div>
+          </form>
+          <p class="compteur" id="compteur" aria-live="polite">{fiches.length} {tr('resultats', l)}</p>
+          <ul class="cartes" id="cartes">
+            {fiches.map((f) => <Carte fiche={f} langue={l} taxonomie={taxonomie} />)}
+          </ul>
+          <p class="vide" id="aucun" hidden>{tr('aucunResultat', l)}</p>
+        </>
+      )}
+  </div>
+  <script is:inline define:vars={{ suffixe: tr('resultats', l) }}>
+    // Filtrage côté navigateur ; sans JavaScript, toutes les fiches restent affichées.
+    const form = document.getElementById('filtres');
+    if (form) {
+      const cartes = [...document.querySelectorAll('#cartes > .carte')];
+      const compteur = document.getElementById('compteur');
+      const aucun = document.getElementById('aucun');
+      const params = new URLSearchParams(location.search);
+      for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+      const appliquer = () => {
+        const f = Object.fromEntries(new FormData(form));
+        const mots = (f.q || '').toLowerCase().split(/\s+/).filter(Boolean);
+        let n = 0;
+        for (const c of cartes) {
+          const d = c.dataset;
+          const secteurs = d.secteurs.split(' ');
+          const ok =
+            (!f.fonction || d.fonctions.split(' ').includes(f.fonction)) &&
+            (!f.secteur || secteurs.includes(f.secteur) || secteurs.includes('tous')) &&
+            (!f.taille || d.tailles.split(' ').includes(f.taille)) &&
+            (!f.region || d.region === f.region) &&
+            mots.every((m) => d.texte.includes(m));
+          c.hidden = !ok;
+          if (ok) n++;
+        }
+        compteur.textContent = `${n} ${suffixe}`;
+        aucun.hidden = n > 0;
+        const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
+        history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+      };
+      form.addEventListener('input', appliquer);
+      form.addEventListener('submit', (e) => { e.preventDefault(); appliquer(); });
+      appliquer();
+    }
+  </script>
+</Base>
