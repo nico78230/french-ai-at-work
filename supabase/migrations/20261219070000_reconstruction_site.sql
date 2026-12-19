@@ -1,4 +1,4 @@
--- Lot 3 : reconstruction automatique du site statique (Cloudflare Pages).
+-- Lot 3 : reconstruction automatique du site statique (Cloudflare Workers).
 -- L'URL du « deploy hook » Cloudflare est un secret : elle est conservée dans le coffre (Vault)
 -- sous le nom « faw_cloudflare_deploy_hook », jamais dans le dépôt. Tant qu'elle n'est pas
 -- enregistrée, les appels sont ignorés sans erreur.
