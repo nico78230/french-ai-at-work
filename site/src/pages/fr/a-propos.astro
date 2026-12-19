@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="fr" titre="À propos" description="French AI at Work, annuaire indépendant des solutions d’IA françaises pour les entreprises." alternatif="/en/about/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>À propos</h1></header>
+    <div class="prose">
+<p>French AI at Work aide les dirigeants de commerces, TPE, PME et ETI à trouver des solutions d’intelligence artificielle françaises adaptées à leurs besoins, classées par fonction de l’entreprise et par secteur.</p>
+<p>Il s’agit d’une initiative personnelle, indépendante et non commerciale : le site n’affiche pas de publicité, ne perçoit aucune rémunération des entreprises présentées et ne dépose aucun cookie.</p>
+<p>Le site est alimenté de façon largement automatisée (veille, contrôles dans les registres publics, rédaction), avec l’assistance d’un outil d’intelligence artificielle. Chaque fiche est relue et validée par une personne avant publication.</p>
+<p>Contact : <a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+    </div>
+  </div>
+</Base>

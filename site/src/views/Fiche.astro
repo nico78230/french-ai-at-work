@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import type { Fiche, Langue } from '../lib/types';
+import { chargerDonnees, codesFiche } from '../lib/donnees';
+import {
+  autre, chemins, CONTACT, dateLongue, DEPLOIEMENT, lib, libCa, libEffectif, libTerme, TARIFICATION, tr,
+} from '../lib/i18n';
+
+interface Props { langue: Langue; fiche: Fiche }
+const { langue: l, fiche: f } = Astro.props;
+const { fiches, taxonomie } = await chargerDonnees();
+const fr = l === 'fr';
+const principale = f.solutions[0];
+const sirenAffiche = f.siren.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+const localite = [f.commune, f.codePostal && `(${f.codePostal.slice(0, 2)})`].filter(Boolean).join(' ');
+const ca = libCa(f.trancheCa, l);
+const fonctionPrincipale = codesFiche(f, 'fonctions')[0];
+const proches = fiches
+  .filter((x) => x.slug !== f.slug && fonctionPrincipale && codesFiche(x, 'fonctions').includes(fonctionPrincipale))
+  .slice(0, 3);
+const hote = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const description = principale ? lib(principale.accroche, l) : f.nom;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: f.nom,
+  legalName: f.denomination ?? undefined,
+  url: f.siteWeb ?? undefined,
+  foundingDate: f.dateCreation ?? undefined,
+  address: f.commune ? { '@type': 'PostalAddress', addressLocality: f.commune, postalCode: f.codePostal, addressCountry: 'FR' } : undefined,
+  identifier: { '@type': 'PropertyValue', propertyID: 'SIREN', value: f.siren },
+  makesOffer: f.solutions.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'SoftwareApplication', name: s.nom, description: lib(s.accroche, l), url: s.url ?? undefined } })),
+};
+---
+<Base langue={l} titre={f.nom} description={description} alternatif={chemins.fiche(autre(l), f.slug)} jsonld={jsonld}>
+  <section class="fiche-entete">
+    <div class="conteneur">
+      <p class="fil">
+        <a href={chemins.accueil(l)}>{fr ? 'Accueil' : 'Home'}</a>{' › '}
+        <a href={chemins.catalogue(l)}>{tr('menuCatalogue', l)}</a>
+        {fonctionPrincipale && <>{' › '}<a href={chemins.fonction(l, fonctionPrincipale)}>{libTerme(taxonomie.fonctions, fonctionPrincipale, l)}</a></>}
+      </p>
+      <div class="fiche-titre">
+        {f.logoUrl && <img class="logo" src={f.logoUrl} alt="" width="72" height="72" loading="lazy" />}
+        <div>
+          <h1>{f.nom}</h1>
+          {principale && <p class="accroche">{lib(principale.accroche, l)}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="conteneur fiche-grille">
+    <div>
+      <section aria-labelledby="t-solutions">
+        <h2 id="t-solutions">{f.solutions.length > 1 ? (fr ? 'Solutions' : 'Solutions') : tr('description', l)}</h2>
+        {f.solutions.map((s) => (
+          <article class="solution">
+            {f.solutions.length > 1 && <h3>{s.nom}</h3>}
+            <p>{lib(s.description, l)}</p>
+            {s.benefices[l].length > 0 && (
+              <>
+                <h4 class="discret">{tr('benefices', l)}</h4>
+                <ul class="liste-coches">{s.benefices[l].map((b) => <li>{b}</li>)}</ul>
+              </>
+            )}
+            <div class="caracteristiques">
+              {s.fonctions.length > 0 && (
+                <div><h4>{tr('fonction', l)}</h4>
+                  <ul class="etiquettes">{s.fonctions.map((c) => <li><a class="etiquette" href={chemins.fonction(l, c)}>{libTerme(taxonomie.fonctions, c, l)}</a></li>)}</ul>
+                </div>
+              )}
+              {s.secteurs.length > 0 && (
+                <div><h4>{tr('secteur', l)}</h4>
+                  <ul class="etiquettes">{s.secteurs.map((c) => c === 'tous'
+                    ? <li class="etiquette">{libTerme(taxonomie.secteurs, c, l)}</li>
+                    : <li><a class="etiquette" href={chemins.secteur(l, c)}>{libTerme(taxonomie.secteurs, c, l)}</a></li>)}</ul>
+                </div>
+              )}
+              {s.tailles.length > 0 && (
+                <div><h4>{tr('pourQui', l)}</h4>
+                  <ul class="etiquettes">{s.tailles.map((c) => <li class="etiquette">{libTerme(taxonomie.tailles, c, l)}</li>)}</ul>
+                </div>
+              )}
+              {s.typesIa.length > 0 && (
+                <div><h4>{tr('typeIa', l)}</h4>
+                  <ul class="etiquettes">{s.typesIa.map((c) => <li class="etiquette">{libTerme(taxonomie.typesIa, c, l)}</li>)}</ul>
+                </div>
+              )}
+              {s.modesDeploiement.length > 0 && (
+                <div><h4>{tr('deploiement', l)}</h4><p>{s.modesDeploiement.map((m) => DEPLOIEMENT[m]?.[l] ?? m).join(', ')}</p></div>
+              )}
+              <div><h4>{tr('tarification', l)}</h4><p>{TARIFICATION[s.tarification][l]}</p></div>
+            </div>
+            {s.url && <p><a class="bouton secondaire" href={s.url} rel="noopener" target="_blank">{tr('voirSolution', l)} ↗</a></p>}
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="t-references">
+        <h2 id="t-references">{tr('references', l)}</h2>
+        {f.references.length
+          ? (
+            <ul class="references">
+              {f.references.map((r) => (
+                <li>
+                  <strong>{r.nomClient}</strong>
+                  <span class={`preuve ${r.niveauPreuve}`}>{tr(r.niveauPreuve, l)}</span>
+                  <a href={r.urlSource} rel="noopener nofollow" target="_blank">{tr('source', l)}{l === 'fr' ? ' : ' : ': '}{hote(r.urlSource)}</a>
+                </li>
+              ))}
+            </ul>
+          )
+          : <p class="discret">{tr('referencesVide', l)}</p>}
+      </section>
+
+      {f.distinctions.length > 0 && (
+        <section aria-labelledby="t-distinctions">
+          <h2 id="t-distinctions">{tr('distinctions', l)}</h2>
+          <ul class="references">
+            {f.distinctions.map((d) => (
+              <li>
+                <strong>{lib(d.nom, l)}{d.annee && ` (${d.annee})`}</strong>
+                <span class={`preuve ${d.niveauPreuve}`}>{tr(d.niveauPreuve, l)}</span>
+                <span class="discret">{d.organisme}{d.detail && ` · ${d.detail}`}</span>
+                {d.urlPreuve && <a href={d.urlPreuve} rel="noopener nofollow" target="_blank">{tr('source', l)}</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <aside aria-label={tr('identite', l)}>
+      <div class="encadre">
+        <h2>{tr('identite', l)}</h2>
+        <dl class="faits">
+          <div><dt>{tr('siren', l)}</dt><dd><a href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${f.siren}`} rel="noopener" target="_blank" title={tr('annuaireOfficiel', l)}>{sirenAffiche}</a></dd></div>
+          {f.denomination && f.denomination !== f.nom && <div><dt>{fr ? 'Raison sociale' : 'Legal name'}</dt><dd>{f.denomination}</dd></div>}
+          {localite && <div><dt>{tr('siege', l)}</dt><dd>{localite}{f.region && <span class="discret">, {f.region}</span>}</dd></div>}
+          {f.dateCreation && <div><dt>{tr('creation', l)}</dt><dd>{f.dateCreation.slice(0, 4)}</dd></div>}
+          {libEffectif(f.trancheEffectif, l) && <div><dt>{tr('effectif', l)}</dt><dd>{libEffectif(f.trancheEffectif, l)}</dd></div>}
+          {ca && <div><dt>{tr('ca', l)}</dt><dd>{ca}{f.exerciceCa && <span class="discret"> ({tr('exercice', l)} {f.exerciceCa})</span>}</dd></div>}
+          {f.siteWeb && <div><dt>{tr('siteWeb', l)}</dt><dd><a href={f.siteWeb} rel="noopener" target="_blank">{hote(f.siteWeb)}</a></dd></div>}
+        </dl>
+      </div>
+      <div class="encadre">
+        <h2>{tr('controles', l)}</h2>
+        <p class="controle">{tr('controlesTexte', l)}</p>
+        {f.derniereVerification && <p class="discret">{tr('derniereVerif', l)}{l === 'fr' ? ' : ' : ': '}{dateLongue(f.derniereVerification, l)}</p>}
+        <p class="discret"><a href={chemins.methode(l)}>{fr ? 'Notre méthode' : 'Our methodology'}</a></p>
+      </div>
+      <p class="discret"><a href={`mailto:${CONTACT}?subject=${encodeURIComponent(`${fr ? 'Fiche' : 'Profile'} ${f.nom} (${f.siren})`)}`}>{tr('signaler', l)}</a></p>
+    </aside>
+  </div>
+
+  {proches.length > 0 && (
+    <div class="conteneur">
+      <h2>{tr('autresSolutions', l)}</h2>
+      <ul class="cartes">{proches.map((x) => <Carte fiche={x} langue={l} taxonomie={taxonomie} />)}</ul>
+    </div>
+  )}
+</Base>

@@ -1,0 +1,238 @@
+// Données FICTIVES, pour le développement et la maquette uniquement (FAW_DEMO=1).
+// Les noms, SIREN et références ci-dessous n'existent pas. Un bandeau le signale sur chaque page.
+import type { Donnees, Fiche, Terme } from './types';
+
+const t = (rows: [string, string, string][]): Terme[] =>
+  rows.map(([code, fr, en], i) => ({ code, libelle: { fr, en }, ordre: i + 1 }));
+
+// Copie de supabase/migrations/20261218170100_referentiels.sql
+export const taxonomieReference = {
+  fonctions: t([
+    ['direction', 'Direction générale et stratégie', 'Management and strategy'],
+    ['finance', 'Finance, comptabilité et gestion', 'Finance and accounting'],
+    ['rh', 'Ressources humaines et recrutement', 'HR and recruitment'],
+    ['marketing', 'Marketing et communication', 'Marketing and communications'],
+    ['ventes', 'Ventes et relation client', 'Sales and CRM'],
+    ['service_client', 'Service client et support', 'Customer service and support'],
+    ['juridique', 'Juridique et conformité', 'Legal and compliance'],
+    ['achats', 'Achats', 'Procurement'],
+    ['logistique', 'Logistique et supply chain', 'Logistics and supply chain'],
+    ['production', 'Production et maintenance', 'Operations and maintenance'],
+    ['it', 'IT, cybersécurité et données', 'IT, cybersecurity and data'],
+    ['productivite', 'Productivité et bureautique', 'Productivity and office tools'],
+  ]),
+  secteurs: t([
+    ['commerce', 'Commerce de détail', 'Retail'],
+    ['hcr', 'Hôtellerie-restauration', 'Hospitality and food service'],
+    ['industrie', 'Industrie', 'Manufacturing'],
+    ['btp_immobilier', 'BTP et immobilier', 'Construction and real estate'],
+    ['transport', 'Transport et logistique', 'Transport and logistics'],
+    ['sante', 'Santé et médico-social', 'Healthcare and social care'],
+    ['finance_assurance', 'Services financiers et assurance', 'Financial services and insurance'],
+    [
+      'professions_reglementees',
+      'Professions réglementées (expertise comptable, avocats, notaires)',
+      'Regulated professions (accountants, lawyers, notaries)',
+    ],
+    ['agri_agro', 'Agriculture et agroalimentaire', 'Agriculture and food'],
+    ['energie_env', 'Énergie et environnement', 'Energy and environment'],
+    ['tous', 'Tous secteurs', 'All sectors'],
+  ]),
+  tailles: t([
+    ['independant', 'Commerçants et indépendants', 'Shopkeepers and sole traders'],
+    ['tpe', 'TPE (moins de 10 salariés)', 'Micro-businesses (under 10 staff)'],
+    ['pme', 'PME (10 à 249 salariés)', 'SMEs (10 to 249 staff)'],
+    ['eti', 'ETI (250 à 4 999 salariés)', 'Mid-caps (250 to 4,999 staff)'],
+  ]),
+  typesIa: t([
+    ['assistant', 'Assistant ou agent conversationnel', 'Assistant or conversational agent'],
+    ['documentaire', 'Analyse documentaire', 'Document analysis'],
+    ['prediction', 'Prédiction et optimisation', 'Prediction and optimisation'],
+    ['vision', 'Vision par ordinateur', 'Computer vision'],
+    ['generation', 'Génération de contenus', 'Content generation'],
+    ['automatisation', 'Automatisation de processus', 'Process automation'],
+  ]),
+};
+
+const base = {
+  denomination: null,
+  departement: null,
+  logoUrl: null,
+  siteWeb: 'https://example.com',
+  derniereVerification: '2026-12-18T09:00:00Z',
+  comptesPublies: true,
+  majLe: '2026-12-18T09:00:00Z',
+  distinctions: [],
+};
+
+const fiches: Fiche[] = [
+  {
+    ...base,
+    slug: 'exemple-recrutia',
+    siren: '000000001',
+    nom: 'Exemple RecrutIA',
+    commune: 'Lille',
+    codePostal: '59000',
+    region: 'Hauts-de-France',
+    dateCreation: '2019-03-12',
+    trancheEffectif: '12',
+    categorie: 'PME',
+    trancheCa: '1m_5m',
+    exerciceCa: 2025,
+    solutions: [{
+      slug: 'tri-candidatures',
+      nom: 'RecrutIA Tri',
+      accroche: {
+        fr: 'Présélection des candidatures et prise de rendez-vous automatisée pour les PME.',
+        en: 'Automated candidate screening and interview scheduling for SMEs.',
+      },
+      description: {
+        fr: 'RecrutIA Tri analyse les CV reçus au regard de la fiche de poste, propose un classement argumenté et planifie les entretiens. Le recruteur garde la main sur chaque décision.',
+        en: 'RecrutIA Tri analyses incoming CVs against the job description, proposes a reasoned ranking and schedules interviews. Recruiters keep the final say on every decision.',
+      },
+      benefices: {
+        fr: ['Temps de tri divisé par trois', 'Grille de critères explicable', 'Connexion aux principaux jobboards'],
+        en: ['Screening time cut by two thirds', 'Explainable criteria grid', 'Connects to major job boards'],
+      },
+      modesDeploiement: ['saas'],
+      tarification: 'publique',
+      url: 'https://example.com',
+      fonctions: ['rh'],
+      secteurs: ['tous'],
+      tailles: ['tpe', 'pme'],
+      typesIa: ['documentaire', 'automatisation'],
+    }],
+    references: [
+      { nomClient: 'Client fictif A', typePreuve: 'cas_client', niveauPreuve: 'declaree', urlSource: 'https://example.com', dateCapture: '2026-12-18' },
+      { nomClient: 'Client fictif B', typePreuve: 'presse', niveauPreuve: 'verifiee', urlSource: 'https://example.com', dateCapture: '2026-12-18' },
+    ],
+    distinctions: [{
+      code: 'iso27001', nom: { fr: 'Certification ISO/IEC 27001', en: 'ISO/IEC 27001 certification' },
+      organisme: 'Organisme certificateur accrédité', categorie: 'certification', annee: 2025, detail: null,
+      niveauPreuve: 'verifiee', urlPreuve: 'https://example.com',
+    }],
+  },
+  {
+    ...base,
+    slug: 'exemple-caisse-vision',
+    siren: '000000002',
+    nom: 'Exemple Caisse Vision',
+    commune: 'Nantes',
+    codePostal: '44000',
+    region: 'Pays de la Loire',
+    dateCreation: '2021-09-01',
+    trancheEffectif: '03',
+    categorie: 'PME',
+    trancheCa: 'moins_1m',
+    exerciceCa: 2025,
+    solutions: [{
+      slug: 'inventaire',
+      nom: 'Caisse Vision Inventaire',
+      accroche: {
+        fr: 'Inventaire en rayon par simple photo, pensé pour les commerces de proximité.',
+        en: 'Shelf inventory from a single photo, built for local shops.',
+      },
+      description: {
+        fr: 'Une photo des rayonnages suffit pour compter les produits, détecter les ruptures et préparer la commande fournisseur.',
+        en: 'A photo of the shelves is enough to count products, spot stock-outs and prepare supplier orders.',
+      },
+      benefices: { fr: ['Inventaire en quelques minutes', 'Alertes de rupture'], en: ['Inventory in minutes', 'Stock-out alerts'] },
+      modesDeploiement: ['application_mobile', 'saas'],
+      tarification: 'freemium',
+      url: 'https://example.com',
+      fonctions: ['logistique', 'achats'],
+      secteurs: ['commerce'],
+      tailles: ['independant', 'tpe'],
+      typesIa: ['vision', 'prediction'],
+    }],
+    references: [
+      { nomClient: 'Commerce fictif C', typePreuve: 'site_entreprise', niveauPreuve: 'declaree', urlSource: 'https://example.com', dateCapture: '2026-12-18' },
+    ],
+  },
+  {
+    ...base,
+    slug: 'exemple-juridix',
+    siren: '000000003',
+    nom: 'Exemple Juridix',
+    commune: 'Lyon',
+    codePostal: '69002',
+    region: 'Auvergne-Rhône-Alpes',
+    dateCreation: '2017-05-22',
+    trancheEffectif: '21',
+    categorie: 'PME',
+    trancheCa: '5m_20m',
+    exerciceCa: 2025,
+    solutions: [{
+      slug: 'analyse-contrats',
+      nom: 'Juridix Contrats',
+      accroche: {
+        fr: 'Relecture assistée des contrats commerciaux et repérage des clauses à risque.',
+        en: 'Assisted review of commercial contracts and detection of risky clauses.',
+      },
+      description: {
+        fr: 'Juridix Contrats compare chaque contrat à vos positions de négociation et signale les écarts, avec renvoi vers les textes applicables.',
+        en: 'Juridix Contrats compares each contract with your negotiation playbook and flags deviations, with links to the applicable texts.',
+      },
+      benefices: { fr: ['Relecture deux fois plus rapide'], en: ['Contract review twice as fast'] },
+      modesDeploiement: ['saas', 'cloud_prive'],
+      tarification: 'sur_devis',
+      url: 'https://example.com',
+      fonctions: ['juridique', 'achats'],
+      secteurs: ['professions_reglementees', 'industrie'],
+      tailles: ['pme', 'eti'],
+      typesIa: ['documentaire', 'generation'],
+    }],
+    references: [],
+    distinctions: [{
+      code: 'secnumcloud', nom: { fr: 'Qualification SecNumCloud', en: 'SecNumCloud qualification' },
+      organisme: 'ANSSI', categorie: 'qualification', annee: 2026, detail: 'Hébergement de la plateforme',
+      niveauPreuve: 'declaree', urlPreuve: null,
+    }],
+  },
+  {
+    ...base,
+    slug: 'exemple-agent-resa',
+    siren: '000000004',
+    nom: 'Exemple Agent Résa',
+    commune: 'Bordeaux',
+    codePostal: '33000',
+    region: 'Nouvelle-Aquitaine',
+    dateCreation: '2023-01-10',
+    trancheEffectif: '02',
+    categorie: 'PME',
+    trancheCa: null,
+    exerciceCa: null,
+    comptesPublies: false,
+    solutions: [{
+      slug: 'agent-telephonique',
+      nom: 'Agent Résa',
+      accroche: {
+        fr: 'Un agent vocal qui prend les réservations et répond aux questions, 24 h sur 24.',
+        en: 'A voice agent that takes bookings and answers questions around the clock.',
+      },
+      description: {
+        fr: 'Agent Résa décroche quand l’équipe est occupée, consulte l’agenda en temps réel et confirme la réservation par SMS.',
+        en: 'Agent Résa picks up when staff are busy, checks the calendar in real time and confirms bookings by text message.',
+      },
+      benefices: { fr: ['Aucun appel manqué'], en: ['No missed calls'] },
+      modesDeploiement: ['saas', 'api'],
+      tarification: 'publique',
+      url: 'https://example.com',
+      fonctions: ['service_client', 'ventes'],
+      secteurs: ['hcr', 'sante'],
+      tailles: ['independant', 'tpe', 'pme'],
+      typesIa: ['assistant'],
+    }],
+    references: [
+      { nomClient: 'Restaurant fictif D', typePreuve: 'cas_client', niveauPreuve: 'declaree', urlSource: 'https://example.com', dateCapture: '2026-12-18' },
+    ],
+  },
+];
+
+export const demo = (): Donnees => ({
+  fiches,
+  taxonomie: taxonomieReference,
+  demo: true,
+  indexable: false,
+  genereLe: new Date().toISOString(),
+});

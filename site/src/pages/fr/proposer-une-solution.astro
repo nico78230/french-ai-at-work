@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="fr" titre="Proposer une solution" description="Proposer une solution d’IA française à référencer sur French AI at Work." alternatif="/en/submit-a-solution/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Proposer une solution</h1></header>
+    <div class="prose">
+<p>Vous éditez ou utilisez une solution d’intelligence artificielle conçue par une entreprise française ? Vous pouvez la proposer gratuitement.</p>
+<p>Écrivez à <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('Proposition de solution')}`}>{CONTACT}</a> en indiquant :</p>
+<ul>
+  <li>le nom de la solution et celui de l’entreprise, avec son numéro SIREN ;</li>
+  <li>le site web de la solution ;</li>
+  <li>les fonctions de l’entreprise et les secteurs concernés ;</li>
+  <li>des références clients publiques (avec un lien vers la source) et les labels ou certifications obtenus.</li>
+</ul>
+<p>La proposition est examinée selon la <a href="/fr/methode/">méthode de sélection</a>. Le référencement n’est jamais payant et n’est pas garanti.</p>
+    </div>
+  </div>
+</Base>

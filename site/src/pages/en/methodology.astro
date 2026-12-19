@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="en" titre="Selection and verification methodology" description="How solutions are identified, selected, checked and approved before publication." alternatif="/fr/methode/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Selection and verification methodology</h1></header>
+    <div class="prose">
+<p>French AI at Work lists artificial intelligence solutions built by French companies and useful to shops, small businesses, SMEs and mid-caps. No company pays to be listed.</p>
+<h2>1. Identification</h2>
+<p>Solutions are identified through daily monitoring of business and technology news, and through submissions received via the “Submit a solution” page.</p>
+<h2>2. Selection criteria</h2>
+<ul>
+  <li><strong>French company</strong>: registered in France (SIREN number) and active.</li>
+  <li><strong>AI at the core</strong>: the product is built on artificial intelligence. Conventional business software with an added AI feature (character recognition, automated checks…) is not listed.</li>
+  <li><strong>Business use</strong>: the solution targets businesses and is accessible to small businesses, SMEs or mid-caps.</li>
+  <li>AI infrastructure providers and consulting firms are excluded.</li>
+</ul>
+<h2>3. Checks</h2>
+<ul>
+  <li><strong>Existence and activity</strong>: Insee SIRENE register, through the French government company search API.</li>
+  <li><strong>Insolvency</strong>: no ongoing collective proceedings in the official bulletin of civil and commercial announcements (BODACC).</li>
+  <li><strong>Financial health</strong>: filing of accounts and revenue bracket where accounts are public. Exact revenue and profit are not displayed.</li>
+  <li><strong>Client references</strong>: each reference links to its source. It is marked “Verified” when an independent source confirms it, and “Stated by the vendor” when it comes from the vendor only.</li>
+  <li><strong>Labels and certifications</strong>: matched wherever possible against the official lists of the issuing bodies.</li>
+</ul>
+<h2>4. Human approval</h2>
+<p>Every profile is reviewed and approved by a person before publication. A profile whose checks reveal a blocking issue is not published.</p>
+<h2>5. Updates and corrections</h2>
+<p>Checks are renewed regularly; the date of the last check appears on each profile. A company may request a correction or removal by writing to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+    </div>
+  </div>
+</Base>

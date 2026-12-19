@@ -1,0 +1,36 @@
+---
+import type { Fiche, Langue, Taxonomie } from '../lib/types';
+import { codesFiche } from '../lib/donnees';
+import { chemins, lib, libTerme, tr } from '../lib/i18n';
+
+interface Props { fiche: Fiche; langue: Langue; taxonomie: Taxonomie }
+const { fiche: f, langue: l, taxonomie } = Astro.props;
+const principale = f.solutions[0];
+const fonctions = codesFiche(f, 'fonctions');
+const secteurs = codesFiche(f, 'secteurs');
+const tailles = codesFiche(f, 'tailles');
+const recherche = [
+  f.nom, f.commune, f.region, ...f.solutions.flatMap((s) => [s.nom, lib(s.accroche, l), lib(s.description, l)]),
+  ...fonctions.map((c) => libTerme(taxonomie.fonctions, c, l)),
+  ...secteurs.map((c) => libTerme(taxonomie.secteurs, c, l)),
+].filter(Boolean).join(' ').toLowerCase();
+const annee = f.dateCreation?.slice(0, 4);
+---
+<li
+  class="carte"
+  data-fonctions={fonctions.join(' ')}
+  data-secteurs={secteurs.join(' ')}
+  data-tailles={tailles.join(' ')}
+  data-region={f.region ?? ''}
+  data-texte={recherche}
+>
+  <h3><a href={chemins.fiche(l, f.slug)}>{f.nom}</a></h3>
+  {principale && <p class="accroche">{lib(principale.accroche, l)}</p>}
+  <p class="meta">
+    {[f.commune, annee && `${tr('creeeEn', l)} ${annee}`].filter(Boolean).join(' · ')}
+  </p>
+  <ul class="etiquettes">
+    {fonctions.slice(0, 3).map((c) => <li class="etiquette">{libTerme(taxonomie.fonctions, c, l)}</li>)}
+    {f.distinctions.slice(0, 2).map((d) => <li class="etiquette label">{lib(d.nom, l)}</li>)}
+  </ul>
+</li>

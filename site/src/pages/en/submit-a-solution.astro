@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="en" titre="Submit a solution" description="Submit a French AI solution to be listed on French AI at Work." alternatif="/fr/proposer-une-solution/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Submit a solution</h1></header>
+    <div class="prose">
+<p>Do you build or use an artificial intelligence solution made by a French company? You can submit it free of charge.</p>
+<p>Write to <a href={`mailto:${CONTACT}?subject=${encodeURIComponent('Solution submission')}`}>{CONTACT}</a> with:</p>
+<ul>
+  <li>the name of the solution and of the company, with its SIREN number;</li>
+  <li>the solution’s website;</li>
+  <li>the business functions and sectors it serves;</li>
+  <li>public client references (with a link to the source) and any labels or certifications.</li>
+</ul>
+<p>Submissions are reviewed against our <a href="/en/methodology/">selection methodology</a>. Listing is never paid for and is not guaranteed.</p>
+    </div>
+  </div>
+</Base>

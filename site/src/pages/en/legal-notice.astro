@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="en" titre="Legal notice" description="Legal notice, privacy and data sources of French AI at Work." alternatif="/fr/mentions-legales/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>Legal notice</h1></header>
+    <div class="prose">
+<h2>Publisher</h2>
+<p>This site is published on a non-professional basis by a private individual, in accordance with French law no. 2004-575 of 21 June 2004 on confidence in the digital economy. The publisher’s identification details have been provided to the hosting provider. Contact: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+<h2>Hosting provider</h2>
+<p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, United States (Cloudflare Pages service).</p>
+<h2>Personal data and cookies</h2>
+<p>The site sets no cookies, uses no audience measurement tool and collects no personal data through forms. Messages sent to the contact address are used solely to reply to them. The hosting provider processes the technical connection data needed to run and secure the service.</p>
+<p>Profiles describe legal entities. No data about individuals (directors, officers) is published.</p>
+<h2>Data sources</h2>
+<p>Company identification: SIRENE register (Insee), via the French government company search API (DINUM). Insolvency: BODACC (DILA). Financial data: published accounts (INPI, Banque de France). This data is reused under the Licence Ouverte 2.0 (Etalab). Descriptions are written from vendors’ public information.</p>
+<h2>Corrections</h2>
+<p>Any listed company may request the correction or removal of its profile at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Trademarks and logos mentioned belong to their respective owners.</p>
+    </div>
+  </div>
+</Base>

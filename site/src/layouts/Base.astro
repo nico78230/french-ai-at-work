@@ -1,0 +1,90 @@
+---
+import type { Langue } from '../lib/types';
+import { autre, chemins, CONTACT, tr } from '../lib/i18n';
+import { chargerDonnees } from '../lib/donnees';
+import '../styles/site.css';
+
+interface Props {
+  langue: Langue;
+  titre: string;
+  description: string;
+  alternatif: string; // chemin de la même page dans l'autre langue
+  jsonld?: Record<string, unknown>;
+}
+const { langue: l, titre, description, alternatif, jsonld } = Astro.props;
+const { demo, indexable } = await chargerDonnees();
+const site = Astro.site!;
+const canonique = new URL(Astro.url.pathname, site).href;
+const alt = new URL(alternatif, site).href;
+const titreComplet = titre === 'French AI at Work' ? titre : `${titre} · French AI at Work`;
+const actif = (prefixe: string) => Astro.url.pathname.startsWith(prefixe) ? 'page' : undefined;
+---
+<!doctype html>
+<html lang={l}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <link rel="alternate" hreflang={l} href={canonique} />
+    <link rel="alternate" hreflang={autre(l)} href={alt} />
+    <link rel="alternate" hreflang="x-default" href={new URL(l === 'fr' ? Astro.url.pathname : alternatif, site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:locale" content={l === 'fr' ? 'fr_FR' : 'en_GB'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!indexable && <meta name="robots" content="noindex" />}
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">{tr('evitement', l)}</a>
+    {demo && <p class="bandeau-demo" role="note">{tr('demo', l)}</p>}
+    <header class="entete">
+      <div class="conteneur entete-ligne">
+        <a class="marque" href={chemins.accueil(l)} aria-label="French AI at Work, accueil">
+          <span class="marque-signe" aria-hidden="true">FA</span>
+          <span><strong>French AI</strong> at Work</span>
+        </a>
+        <nav aria-label={l === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+          <ul class="menu">
+            <li><a href={chemins.catalogue(l)} aria-current={actif(chemins.catalogue(l))}>{tr('menuCatalogue', l)}</a></li>
+            <li><a href={`${chemins.accueil(l)}#fonctions`}>{tr('menuFonctions', l)}</a></li>
+            <li><a href={`${chemins.accueil(l)}#secteurs`}>{tr('menuSecteurs', l)}</a></li>
+            <li><a href={chemins.methode(l)} aria-current={actif(chemins.methode(l))}>{tr('menuMethode', l)}</a></li>
+            <li>
+              <a class="langue" href={alternatif} hreflang={autre(l)} lang={autre(l)} aria-label={tr('autreLangueAria', l)}>
+                {tr('autreLangue', l)}
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="conteneur pied-grille">
+        <div>
+          <p class="marque-pied"><strong>French AI</strong> at Work</p>
+          <p>{tr('slogan', l)}.</p>
+          <p class="discret">
+            {l === 'fr'
+              ? 'Initiative indépendante et non commerciale. Aucune entreprise ne paie pour figurer sur ce site.'
+              : 'Independent, non-commercial initiative. No company pays to be listed on this site.'}
+          </p>
+        </div>
+        <ul class="pied-liens">
+          <li><a href={chemins.aPropos(l)}>{tr('menuAPropos', l)}</a></li>
+          <li><a href={chemins.methode(l)}>{tr('menuMethode', l)}</a></li>
+          <li><a href={chemins.proposer(l)}>{tr('menuProposer', l)}</a></li>
+          <li><a href={chemins.mentions(l)}>{tr('menuMentions', l)}</a></li>
+          <li><a href={`mailto:${CONTACT}`}>{CONTACT}</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

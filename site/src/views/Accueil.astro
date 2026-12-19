@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Carte from '../components/Carte.astro';
+import type { Langue } from '../lib/types';
+import { chargerDonnees, codesFiche } from '../lib/donnees';
+import { autre, chemins, lib, tr } from '../lib/i18n';
+
+interface Props { langue: Langue }
+const { langue: l } = Astro.props;
+const { fiches, taxonomie } = await chargerDonnees();
+const fr = l === 'fr';
+const recentes = [...fiches].sort((a, b) => b.majLe.localeCompare(a.majLe)).slice(0, 6);
+const nbFonction = (c: string) => fiches.filter((f) => codesFiche(f, 'fonctions').includes(c)).length;
+const nbSecteur = (c: string) =>
+  fiches.filter((f) => { const s = codesFiche(f, 'secteurs'); return s.includes(c) || s.includes('tous'); }).length;
+const nbLabels = fiches.filter((f) => f.distinctions.length).length;
+const nbRefs = fiches.reduce((n, f) => n + f.references.length, 0);
+---
+<Base
+  langue={l}
+  titre="French AI at Work"
+  description={fr
+    ? 'Annuaire vérifié des solutions d’IA conçues par des entreprises françaises pour les commerçants, TPE, PME et ETI, par fonction et par secteur.'
+    : 'A verified directory of AI solutions built by French companies for shops, small businesses, SMEs and mid-caps, by business function and sector.'}
+  alternatif={chemins.accueil(autre(l))}
+  jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'French AI at Work', url: Astro.site!.href, inLanguage: l }}
+>
+  <section class="heros">
+    <div class="conteneur">
+      <p class="surtitre">{fr ? 'Annuaire indépendant et vérifié' : 'Independent, verified directory'}</p>
+      <h1>{fr ? 'L’intelligence artificielle française, au travail dans votre entreprise' : 'French artificial intelligence, at work in your business'}</h1>
+      <p class="chapo">
+        {fr
+          ? 'Des solutions d’IA conçues par des entreprises françaises, pour les commerçants, TPE, PME et ETI. Chaque fiche est contrôlée à partir des registres officiels, puis validée par un relecteur.'
+          : 'AI solutions built by French companies for shops, small businesses, SMEs and mid-caps. Every profile is checked against official registers, then approved by a human reviewer.'}
+      </p>
+      <form class="recherche-heros" action={chemins.catalogue(l)} method="get" role="search">
+        <label for="q-accueil" class="evitement">{tr('rechercher', l)}</label>
+        <input id="q-accueil" type="search" name="q" placeholder={tr('rechercherAide', l)} />
+        <button class="bouton" type="submit">{tr('rechercher', l)}</button>
+      </form>
+      <ul class="chiffres">
+        <li><strong>{fiches.length}</strong><span>{fr ? 'entreprises vérifiées' : 'verified companies'}</span></li>
+        <li><strong>{nbRefs}</strong><span>{fr ? 'références clients' : 'client references'}</span></li>
+        <li><strong>{nbLabels}</strong><span>{fr ? 'entreprises labellisées ou certifiées' : 'certified or awarded companies'}</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="conteneur">
+    <section aria-labelledby="t-fonctions" id="fonctions">
+      <h2 id="t-fonctions">{fr ? 'Trouver une solution par fonction' : 'Find a solution by business function'}</h2>
+      <ul class="tuiles">
+        {taxonomie.fonctions.map((t) => (
+          <li><a class="tuile" href={chemins.fonction(l, t.code)}>{lib(t.libelle, l)}<span class="nb">{nbFonction(t.code)}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-secteurs" id="secteurs">
+      <h2 id="t-secteurs">{fr ? 'Trouver une solution par secteur' : 'Find a solution by sector'}</h2>
+      <ul class="tuiles">
+        {taxonomie.secteurs.filter((t) => t.code !== 'tous').map((t) => (
+          <li><a class="tuile" href={chemins.secteur(l, t.code)}>{lib(t.libelle, l)}<span class="nb">{nbSecteur(t.code)}</span></a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-recentes">
+      <h2 id="t-recentes">{fr ? 'Dernières fiches publiées' : 'Latest profiles'}</h2>
+      {recentes.length
+        ? <ul class="cartes">{recentes.map((f) => <Carte fiche={f} langue={l} taxonomie={taxonomie} />)}</ul>
+        : <p class="vide">{tr('aucuneFiche', l)}</p>}
+      {recentes.length > 0 && <p><a class="bouton secondaire" href={chemins.catalogue(l)}>{fr ? 'Toutes les solutions' : 'All solutions'}</a></p>}
+    </section>
+
+    <section aria-labelledby="t-engagements">
+      <h2 id="t-engagements">{fr ? 'Une sélection vérifiée' : 'A verified selection'}</h2>
+      <div class="engagements">
+        <div class="engagement">
+          <h3>{fr ? 'Des entreprises françaises en activité' : 'Active French companies'}</h3>
+          <p>{fr ? 'Immatriculation, activité et procédures contrôlées dans les registres publics (SIRENE, BODACC).' : 'Registration, activity and insolvency proceedings checked in public registers (SIRENE, BODACC).'}</p>
+        </div>
+        <div class="engagement">
+          <h3>{fr ? 'L’IA au cœur de l’offre' : 'AI at the core'}</h3>
+          <p>{fr ? 'Un logiciel classique doté d’une simple fonction d’IA n’est pas retenu : le produit doit reposer sur l’IA.' : 'Conventional software with a bolt-on AI feature is not listed: the product must be built on AI.'}</p>
+        </div>
+        <div class="engagement">
+          <h3>{fr ? 'Des preuves sourcées' : 'Sourced evidence'}</h3>
+          <p>{fr ? 'Références clients et labels sont liés à leur source, avec la mention « déclaré par l’éditeur » lorsqu’ils n’ont pas pu être confirmés.' : 'Client references and labels link to their source and are marked “stated by the vendor” when they could not be confirmed.'}</p>
+        </div>
+      </div>
+      <p><a href={chemins.methode(l)}>{fr ? 'Lire la méthode de vérification' : 'Read our verification methodology'}</a></p>
+    </section>
+  </div>
+</Base>

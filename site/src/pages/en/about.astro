@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../lib/i18n';
+---
+<Base langue="en" titre="About" description="French AI at Work, an independent directory of French AI solutions for businesses." alternatif="/fr/a-propos/">
+  <div class="conteneur etroit">
+    <header class="entete-page"><h1>About</h1></header>
+    <div class="prose">
+<p>French AI at Work helps managers of shops, small businesses, SMEs and mid-caps find French artificial intelligence solutions that fit their needs, organised by business function and by sector.</p>
+<p>It is a personal, independent and non-commercial initiative: the site carries no advertising, receives no payment from the companies listed and sets no cookies.</p>
+<p>The site is largely automated (news monitoring, checks in public registers, drafting), with the help of an artificial intelligence tool. Every profile is reviewed and approved by a person before publication.</p>
+<p>Contact: <a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+    </div>
+  </div>
+</Base>

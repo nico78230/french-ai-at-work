@@ -1,0 +1,15 @@
+---
+import Rubrique from '../../../views/Rubrique.astro';
+import { chargerDonnees } from '../../../lib/donnees';
+import type { Terme } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const { taxonomie } = await chargerDonnees();
+  return taxonomie.secteurs.filter((t) => t.code !== 'tous').map((terme) => ({
+    params: { code: terme.code.replaceAll('_', '-') },
+    props: { terme },
+  }));
+}
+const { terme } = Astro.props as { terme: Terme };
+---
+<Rubrique langue="fr" type="secteur" terme={terme} />

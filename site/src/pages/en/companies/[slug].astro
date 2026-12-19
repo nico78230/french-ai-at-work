@@ -1,0 +1,12 @@
+---
+import VueFiche from '../../../views/Fiche.astro';
+import { chargerDonnees } from '../../../lib/donnees';
+import type { Fiche } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const { fiches } = await chargerDonnees();
+  return fiches.map((fiche) => ({ params: { slug: fiche.slug }, props: { fiche } }));
+}
+const { fiche } = Astro.props as { fiche: Fiche };
+---
+<VueFiche langue="en" fiche={fiche} />
