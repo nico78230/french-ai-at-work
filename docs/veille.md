@@ -50,8 +50,10 @@ Une entreprise est **retenue** si les six critères sont réunis :
    reposer sur l'IA : sans elle, il n'existerait pas.
 4. Clientèle **B2B**.
 5. Accessible aux **commerçants, TPE, PME ou ETI** (pas réservée aux grands comptes).
-6. Hors exclusions : infrastructure IA (modèles de fondation généralistes, puces, centres de données, MLOps pur),
-   cabinets de conseil, ESN et intégrateurs.
+6. Hors exclusions : infrastructure matérielle et d'exploitation (puces, centres de données, plateformes de
+   données, observabilité, MLOps pur), cabinets de conseil, ESN et intégrateurs. Depuis le 19/12/2026 (décision de
+   Nicolas), les **modèles et API d'IA** (modèles de fondation, voix, données tabulaires…) ne sont plus exclus : ils
+   sont classés dans la fonction `developpeurs` (« Briques IA pour développeurs »).
 
 Précisions fixées par Nicolas le 19/12/2026 (qualification des lauréats French Tech) :
 
