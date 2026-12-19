@@ -53,6 +53,16 @@ Une entreprise est **retenue** si les six critères sont réunis :
 6. Hors exclusions : infrastructure IA (modèles de fondation généralistes, puces, centres de données, MLOps pur),
    cabinets de conseil, ESN et intégrateurs.
 
+Précisions fixées par Nicolas le 19/12/2026 (qualification des lauréats French Tech) :
+
+- Les solutions d'IA vendues aux **assureurs** (tarification, sinistres, fraude, souscription) sont **hors cible**,
+  même lorsque les clients sont des mutuelles de taille ETI.
+- Une solution accessible aux PME **uniquement par des prestataires** (par exemple des prestataires de sécurité
+  managée, MSSP) est **admise**, à condition de le préciser dans la description de la fiche.
+- La **détection réseau (NDR)** présentée comme « à l'IA » ne compte pas comme une IA au cœur du produit : on reste
+  exigeant pour le moment (même logique que le cas N2F pour les logiciels de cybersécurité classiques : EDR, SIEM,
+  XDR, détection de secrets).
+
 Décision enregistrée sur l'article :
 
 ```sql
