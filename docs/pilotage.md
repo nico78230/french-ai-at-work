@@ -64,4 +64,4 @@ La base refuse la publication sans validateur ni date, ou si le feu global est r
 | Santé financière | Comptes publiés récents | Comptes non publiés, derniers comptes de plus de 3 ans, pertes sur deux exercices (indicatif) | (réservé à la revue humaine) |
 | INPI | Dépôts de comptes publics | Dépôts tous confidentiels | Non utilisé |
 
-La tranche de chiffre d'affaires n'est renseignée que si les comptes sont récents. Le résultat net n'est jamais affiché.
+La tranche de chiffre d'affaires n'est renseignée que si les comptes sont récents. Le résultat net n'est jamais affiché. Un chiffre d'affaires à 0 dans la source est traité comme non communiqué : aucune tranche n'est affichée.
