@@ -53,6 +53,13 @@ Le site est servi comme ressources statiques d'un Worker (`site/wrangler.jsonc`)
      - `SUPABASE_PUBLISHABLE_KEY` = clé publiable `sb_publishable_…` (Supabase › Project Settings › API Keys ; elle est publique par nature)
      - `FAW_NOINDEX` = `1` jusqu'à l'ouverture publique (mi-avril 2027 selon le planning), puis supprimer la variable
    La version de Node est fixée par `site/.nvmrc` (Astro 7 exige Node 22.23.4 ou plus).
+
+   Les branches autres que `main` (pull requests) ont leurs propres réglages, dans l'onglet **Previews** de la même section. Sans eux, chaque PR échoue (« Could not read package.json ») :
+   - Root directory : `site`
+   - Build command : `npm run build` ; Preview command : `npx wrangler preview`
+   - Build variables : `FAW_DEMO` = `1` (données fictives, aucune lecture de la base) et `FAW_NOINDEX` = `1`
+
+   Attention : ces réglages ne valent que pour les **nouvelles** branches. Chaque branche déjà construite a son propre environnement de prévisualisation (sélecteur « Production » en haut de la page du Worker › nom de la branche › Settings › Builds), qui garde ses réglages d'origine : le corriger là, ou le supprimer. De même, « Retry build » rejoue une construction avec ses réglages d'origine ; après une correction, il faut un nouveau push.
 2. **Deploy hook** : Settings › Build › Deploy Hooks › nom « supabase », branche `main` › Create. Transmettre l'URL (`https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/…`) à Claude, qui l'enregistre dans le coffre :
    `select vault.create_secret('<url>', 'faw_cloudflare_deploy_hook', 'Reconstruction du site');`
 3. **Domaine frenchaiatwork.com** : Cloudflare › Ajouter un domaine › offre Free. Cloudflare importe les enregistrements DNS existants : vérifier que les enregistrements de messagerie (MX, SPF `TXT`, DKIM, `autodiscover`) de la zone OVH sont bien recopiés. Chez OVH (Domaines › frenchaiatwork.com › Serveurs DNS › Modifier), remplacer les serveurs DNS OVH par les deux serveurs indiqués par Cloudflare. Puis projet `frenchaiatwork` › Settings › Domains & Routes › ajouter les domaines personnalisés `frenchaiatwork.com` et `www.frenchaiatwork.com`.

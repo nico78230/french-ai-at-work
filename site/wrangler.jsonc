@@ -1,6 +1,7 @@
 // Déploiement sur Cloudflare Workers (ressources statiques uniquement, aucun code serveur).
 // Construction : Workers Builds, répertoire racine « site », commande « npm run build »,
-// commande de déploiement « npx wrangler deploy ».
+// commande de déploiement « npx wrangler deploy » (et « npx wrangler preview » pour les branches de PR,
+// qui exige le bloc « previews », même vide).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "frenchaiatwork",
@@ -9,5 +10,6 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "previews": {}
 }
