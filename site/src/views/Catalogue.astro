@@ -3,13 +3,14 @@ import Base from '../layouts/Base.astro';
 import Carte from '../components/Carte.astro';
 import type { Langue } from '../lib/types';
 import { chargerDonnees } from '../lib/donnees';
+import { nomRegion } from '../lib/regions';
 import { autre, chemins, lib, tr } from '../lib/i18n';
 
 interface Props { langue: Langue }
 const { langue: l } = Astro.props;
 const { fiches, taxonomie } = await chargerDonnees();
 const fr = l === 'fr';
-const regions = [...new Set(fiches.map((f) => f.region).filter((r): r is string => !!r))].sort((a, b) => a.localeCompare(b, 'fr'));
+const regions = [...new Set(fiches.map((f) => f.region).filter((r): r is string => !!r))].sort((a, b) => nomRegion(a, l).localeCompare(nomRegion(b, l), l));
 ---
 <Base
   langue={l}
@@ -59,7 +60,7 @@ const regions = [...new Set(fiches.map((f) => f.region).filter((r): r is string 
               <label for="f-region">{tr('region', l)}</label>
               <select id="f-region" name="region">
                 <option value="">{tr('toutes', l)}</option>
-                {regions.map((r) => <option value={r}>{r}</option>)}
+                {regions.map((r) => <option value={r}>{nomRegion(r, l)}</option>)}
               </select>
             </div>
           </form>

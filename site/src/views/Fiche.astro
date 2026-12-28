@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Carte from '../components/Carte.astro';
 import type { Fiche, Langue } from '../lib/types';
 import { chargerDonnees, codesFiche } from '../lib/donnees';
+import { nomRegion } from '../lib/regions';
 import {
   autre, chemins, CONTACT, dateLongue, DEPLOIEMENT, lib, libCa, libEffectif, libTerme, TARIFICATION, tr,
 } from '../lib/i18n';
@@ -138,7 +139,7 @@ const jsonld = {
         <dl class="faits">
           <div><dt>{tr('siren', l)}</dt><dd><a href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${f.siren}`} rel="noopener" target="_blank" title={tr('annuaireOfficiel', l)}>{sirenAffiche}</a></dd></div>
           {f.denomination && f.denomination !== f.nom && <div><dt>{fr ? 'Raison sociale' : 'Legal name'}</dt><dd>{f.denomination}</dd></div>}
-          {localite && <div><dt>{tr('siege', l)}</dt><dd>{localite}{f.region && <span class="discret">, {f.region}</span>}</dd></div>}
+          {localite && <div><dt>{tr('siege', l)}</dt><dd>{localite}{f.region && <span class="discret">, {nomRegion(f.region, l)}</span>}</dd></div>}
           {f.dateCreation && <div><dt>{tr('creation', l)}</dt><dd>{f.dateCreation.slice(0, 4)}</dd></div>}
           {libEffectif(f.trancheEffectif, l) && <div><dt>{tr('effectif', l)}</dt><dd>{libEffectif(f.trancheEffectif, l)}</dd></div>}
           {ca && <div><dt>{tr('ca', l)}</dt><dd>{ca}{f.exerciceCa && <span class="discret"> ({tr('exercice', l)} {f.exerciceCa})</span>}</dd></div>}
