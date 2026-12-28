@@ -1,6 +1,7 @@
 ---
 import type { Fiche, Langue, Taxonomie } from '../lib/types';
 import { codesFiche } from '../lib/donnees';
+import { nomRegion } from '../lib/regions';
 import { chemins, lib, libTerme, tr } from '../lib/i18n';
 
 interface Props { fiche: Fiche; langue: Langue; taxonomie: Taxonomie }
@@ -10,7 +11,7 @@ const fonctions = codesFiche(f, 'fonctions');
 const secteurs = codesFiche(f, 'secteurs');
 const tailles = codesFiche(f, 'tailles');
 const recherche = [
-  f.nom, f.commune, f.region, ...f.solutions.flatMap((s) => [s.nom, lib(s.accroche, l), lib(s.description, l)]),
+  f.nom, f.commune, f.region && nomRegion(f.region, l), ...f.solutions.flatMap((s) => [s.nom, lib(s.accroche, l), lib(s.description, l)]),
   ...fonctions.map((c) => libTerme(taxonomie.fonctions, c, l)),
   ...secteurs.map((c) => libTerme(taxonomie.secteurs, c, l)),
 ].filter(Boolean).join(' ').toLowerCase();
